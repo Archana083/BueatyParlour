@@ -70,7 +70,18 @@ if($('revs')){
   $('revs').innerHTML=(REVIEWS.length?REVIEWS.map(r=>[r.img||'bride',r.text,r.name,r.service]):SLOTS.map(s=>[s[0],'A real Google review goes here.','Client name',s[1]])).map(r=>`<article><img src="images/${r[0]}.jpg" alt=""><p>${esc(r[1])}</p><footer><b>${esc(r[2])}</b><span>${esc(r[3]||'')}</span></footer></article>`).join('');
 }
 if($('prods'))$('prods').innerHTML=PRODUCTS.map(p=>`<article><figure><img src="images/${p.img}.jpg" alt=""></figure><h2>${p.name}</h2><p>${p.use}</p><p class="brand"><b>Brands</b> ${p.brands.length?p.brands.map(esc).join(', '):'To be confirmed by the salon'}</p></article>`).join('');
-{const n=document.querySelector('header nav'),a=n.querySelector('[aria-current]');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-20}
+{ // mobile menu
+  const h=document.querySelector('body>header'),n=$('mainnav'),b=h.querySelector('.burger');
+  const set=o=>{
+    if(o)n.style.paddingTop=h.getBoundingClientRect().bottom+12+'px';else n.style.paddingTop='';
+    h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu');
+    document.querySelectorAll('body>main,body>footer').forEach(x=>x.inert=o);
+  };
+  b.onclick=()=>set(!h.classList.contains('open'));
+  h.addEventListener('click',e=>{if(e.target===h||e.target.closest('nav a'))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
+  matchMedia('(min-width:1181px)').addEventListener('change',e=>{if(e.matches)set(false)});
+}
 if($('quick')){
   const p=x=>String(x).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,n=new Date();
   $('qs').innerHTML=MENU.map(c=>`<optgroup label="${c.name}">${c.items.map(i=>`<option>${i[0]}</option>`).join('')}</optgroup>`).join('');
